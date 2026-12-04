@@ -140,8 +140,9 @@ In order:
 ## 4. Editorial Style
 
 The ICE initiating coverage is the reference for register and emphasis. INTU
-(June 2026) drifted too heavy — bold on nearly every figure, bold run-in leads,
-"**Verdetto:**" in neretto, and telegraphic data-packing (3x the parentheses,
+(June 2026) drifted too heavy — bold on nearly every figure, bold run-in leads
+on ordinary expository paragraphs, "**Verdetto:**" in neretto, and telegraphic
+data-packing (3x the parentheses,
 ~2x the "~"/"%", +52% acronyms vs ICE per 1,000 words). Do NOT reproduce the
 INTU texture. Target the ICE texture below.
 
@@ -151,14 +152,25 @@ INTU texture. Target the ICE texture below.
   texture — roughly 30–33-word sentences, about 9 parentheticals and 6 "~" per
   1,000 words — and stay well below INTU's denser register.
 
-- **Emphasis discipline — bold is rare:**
+- **Emphasis discipline — bold has exactly one permitted use:**
+  - The ONLY place bold may appear in body text is a short lead-in label at
+    the very start of a paragraph that works as an item of a list — a set of
+    things, factors or points of view developed one paragraph each. Typical
+    cases: the 3+3 reasons to own / not to own, the risks, growth drivers,
+    factors behind a trend, competing views or interpretations, catalysts.
+    Example: "**Rete di distribuzione difficile da replicare.** Con oltre …".
+  - NEVER bold inside a sentence — no bold concept phrases, keywords or
+    conclusions in the middle of running prose.
   - NEVER bold numbers, percentages, prices, multiples, tickers, dates, or
-    currency amounts. Figures live in the prose in regular weight.
-  - Bold at most 1–2 genuinely pivotal CONCEPT phrases per section, never one per
-    paragraph. If a page shows more than ~3 bold spans, it is over-bolded — cut back.
-  - NO bold run-in paragraph leads ("**Definizione e dimensionamento.** …").
+    currency amounts — not even inside a lead-in label. Figures live in the
+    prose in regular weight.
+  - Ordinary expository paragraphs get NO bold run-in lead
+    ("**Definizione e dimensionamento.** …" is wrong for a normal paragraph).
     Introduce a sub-topic with the teal italic H2 subsection header, or with a
-    plain topic sentence.
+    plain topic sentence. Test: if the paragraph is not one of a series of
+    parallel items, it gets no bold lead-in.
+  - Outside list-item lead-ins (and the table/heading formatting defined in
+    sections 2-3), a page of body text carries no bold at all.
   - Italics only for: the page-1 tagline, occasional rhetorical pivots,
     figure/table captions, and short quoted management phrases.
 

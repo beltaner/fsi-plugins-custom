@@ -9,7 +9,8 @@ This skill produces an institutional-quality value-investing initiating coverage
 report through a 6-task workflow. Each task produces specific deliverables that
 feed into subsequent tasks. The final output is a deep-dive `.docx` report
 (50-62 pages, 19,000-26,000 words), supported by a research markdown document,
-two Excel models, and 15-18 PNG charts — all preserved as reusable artifacts.
+two Excel models, and at least 16 PNG charts (a floor, not a cap — more useful
+charts are better) — all preserved as reusable artifacts.
 
 ## Why a Multi-Task Workflow
 
@@ -28,7 +29,7 @@ allowing surgical re-runs of individual tasks.
 | 2 | Transcript Evolution (8-quarter) | `{TICKER}_transcript_evolution.md` | Task 1 |
 | 3 | Financial Modeling | `{TICKER}_model.xlsx` | Task 1 |
 | 4 | Valuation & Quality Scoring | `{TICKER}_valuation.xlsx` | Tasks 1, 3 |
-| 5 | Chart Generation | `charts/*.png` (15-18 files) | Tasks 1, 3, 4 |
+| 5 | Chart Generation | `charts/*.png` (16+ files, no cap) | Tasks 1, 3, 4 |
 | 6 | Final Report Assembly | `{TICKER}_value_coverage_{YYYY-MM-DD}.docx` | Tasks 1, 2, 3, 4, 5 |
 
 Detailed specifications for each task are in:

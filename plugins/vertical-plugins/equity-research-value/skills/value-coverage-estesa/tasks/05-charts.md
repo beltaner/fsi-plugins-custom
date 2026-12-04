@@ -2,7 +2,8 @@
 
 ## Goal
 
-Produce 10-16 standalone PNG chart files that visualize the company's
+Produce AT LEAST 16 standalone PNG chart files (a floor, not a ceiling — the
+more useful charts, the better) that visualize the company's
 historical performance, forecast trajectory, and valuation conclusions.
 These charts are inserted into the final docx in Task 6 and are also reusable
 artifacts on their own.
@@ -34,8 +35,13 @@ One PNG per chart. Standard naming: `{TICKER}_{chart-slug}.png` (e.g.,
 1. **Read all prerequisites.** Load the Excel files using pandas (openpyxl
    engine). Extract the data series needed for each chart.
 
-2. **Generate the required chart set** (10 mandatory + 2-6 sector-specific).
-   Do NOT generate more than 16 total — additional charts dilute the report.
+2. **Generate the required chart set** (10 mandatory + at least 4
+   sector-specific + 1-2 transcript-evolution). The total of 16 is a FLOOR,
+   NOT A CEILING: there is no upper cap. Add every further chart that genuinely
+   helps the reader — segment or geographic detail, peer comparisons on
+   additional metrics, unit economics, capital allocation, scenario visuals,
+   KPI trajectories. Do not pad with redundant charts that repeat one another,
+   but never stop at 16 when more useful charts are available.
 
 3. **Apply visual standards** uniformly across all charts (defined below).
 
@@ -102,7 +108,7 @@ One PNG per chart. Standard naming: `{TICKER}_{chart-slug}.png` (e.g.,
   <0% MOS shaded red
 - Filename: `{TICKER}_dcf-sensitivity.png`
 
-## Sector-Specific Charts (Pick 2-6)
+## Sector-Specific Charts (at least 4 — more whenever useful)
 
 Choose charts that visualize the sector-specific KPIs from Task 1. Examples:
 
@@ -132,8 +138,11 @@ Choose charts that visualize the sector-specific KPIs from Task 1. Examples:
 - Operating ratio over the cycle
 - Capex / D&A ratio
 
-Pick 2-6 based on which KPIs from Task 1 best tell the story. Filename
-pattern: `{TICKER}_{descriptive-slug}.png`
+Pick at least 4 based on which KPIs from Task 1 best tell the story — and
+always enough to bring the total chart count to 16 or more (e.g. if the
+transcript-evolution charts are skipped, add sector-specific charts to
+compensate). There is no upper limit: add more whenever another KPI or angle
+genuinely helps the reader. Filename pattern: `{TICKER}_{descriptive-slug}.png`
 
 ## Transcript Evolution Charts (1-2 — when useful)
 
@@ -233,11 +242,11 @@ plt.close(fig)
 ## Quality Checks Before Concluding Task 5
 
 - [ ] 10 mandatory charts produced
-- [ ] 2-6 sector-specific charts produced
+- [ ] At least 4 sector-specific charts produced (no upper cap)
 - [ ] 1-2 transcript-evolution charts produced for Section 8 (or a note on why
       the transcript data was too sparse to chart)
-- [ ] Total charts in `charts/` directory: 15-18 (favor the upper end for a
-      50-62 page report)
+- [ ] Total charts in `charts/` directory: AT LEAST 16 — a floor, not a
+      ceiling. If further charts genuinely help the reader, produce them.
 - [ ] All files are PNG, 1600x1000 at 150 DPI
 - [ ] All filenames follow `{TICKER}_{slug}.png` pattern
 - [ ] No chart uses rainbow palette

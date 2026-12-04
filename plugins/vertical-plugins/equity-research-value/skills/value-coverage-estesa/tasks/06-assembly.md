@@ -258,6 +258,11 @@ Transcribe from Task 1 Section 7.
   for durability, returns, growth, or value.
 - **Every list-like element (reasons, risks, drivers, dimensions, catalysts,
   pressure points) is written as developed paragraphs, not terse bullets.**
+- **Bold rule (see `references/style-guide.md` §4):** a bold lead-in label is
+  allowed ONLY at the start of paragraphs that work as items of a list
+  (reasons, risks, growth drivers, factors, points of view, catalysts). Never
+  bold inside a sentence, never bold numbers, and no bold lead-in on ordinary
+  expository paragraphs.
 - If forecast confidence is low in a section, state so explicitly.
 
 ## Formatting Standards
@@ -301,12 +306,14 @@ repeated here (the style guide prevails on any conflict):
       subsections — NOT one-line bullets.**
 - [ ] **No list-like element anywhere reads as a terse bullet list where a
       developed paragraph is expected (reasons, risks, drivers, catalysts).**
+- [ ] **Bold check: no bold inside sentences, no bold on any figure, and bold
+      lead-ins only on paragraphs that are items of a list.**
 - [ ] All 17 sections present in order (incl. Section 8 Evoluzione su 8 Trimestri)
 - [ ] Each section meets its individual word MINIMUM (targets are floors)
 - [ ] Back-half sections (8-16) are as dense as front-half sections (2-7)
 - [ ] Title page and TOC included
 - [ ] Five extended sections meet word minimums
-- [ ] All 15-18 charts from Task 5 inserted at appropriate places (incl. the
+- [ ] All charts from Task 5 (at least 16) inserted at appropriate places (incl. the
       transcript-evolution chart(s) in Section 8)
 - [ ] All required tables from Task 3 (model) inserted in Section 9 (Financial Analysis)
 - [ ] Snapshot (Section 1) shows quality score, fair value, MOS, rating, all
