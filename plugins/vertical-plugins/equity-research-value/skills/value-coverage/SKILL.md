@@ -5,6 +5,13 @@ description: "Create a deep-dive initiating coverage report on a single equity i
 
 # Value Coverage — Initiating Report (Extended Edition)
 
+## File Locations
+
+Every path in this document (`references/…`) is relative to the folder
+that contains this SKILL.md, i.e. the skill's base directory. Never look for these
+files in the user's project folder or under a repository path. If the text after
+the skill name is a ticker, that is the company to cover.
+
 ## Key Characteristics
 
 - **Length**: 25-40 pages

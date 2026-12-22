@@ -12,6 +12,13 @@ feed into subsequent tasks. The final output is a deep-dive `.docx` report
 two Excel models, and at least 16 PNG charts (a floor, not a cap — more useful
 charts are better) — all preserved as reusable artifacts.
 
+## File Locations
+
+Every path in this document (`tasks/…`, `references/…`) is relative to the folder
+that contains this SKILL.md, i.e. the skill's base directory. Never look for these
+files in the user's project folder or under a repository path. If the text after
+the skill name is a ticker, that is the company to cover.
+
 ## Why a Multi-Task Workflow
 
 Producing a 35-page report in a single generation has three problems: late
