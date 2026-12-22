@@ -26,7 +26,7 @@
       "name": "equity-research-value",
       "displayName": "Equity Research (Value Style)",
       "source": "./plugins/vertical-plugins/equity-research-value",
-      "description": "Personal value-investing add-on to equity-research. Adds a value-coverage command and skill producing a quality-first initiating coverage with MOS-based rating and operational price levels."
+      "description": "Personal value-investing add-on to equity-research. Adds two value-coverage skills producing a quality-first initiating coverage with MOS-based rating and operational price levels."
     },
     {
       "name": "private-equity",
