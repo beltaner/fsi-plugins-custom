@@ -1,5 +1,12 @@
 # Task 6 — Final Report Assembly
 
+> Section 18, "{Società} nella Lettura di FAST Graphs", is added by Task 7 after
+> this task. Do not write it here, and do not present the coverage as finished: the
+> document produced here is the input of Task 7. Keep figure captions as
+> "Figura N. …", table titles as "Tabella N. …", headings on the real heading
+> styles and page numbers written in the contents list: Task 7 reads them to
+> continue the numbering.
+
 ## Goal
 
 Assemble the final initiating coverage report as a polished `.docx` file,
@@ -340,4 +347,5 @@ Output a final summary:
   future quarterly updates, the research.md can be appended to for thesis
   maintenance, etc.
 
-The workflow is complete.
+State that Task 7 (FAST Graphs reading, section 18) comes next, and in Mode B wait
+for the user's confirmation. Read `tasks/07-fast-graphs.md` before starting it.
