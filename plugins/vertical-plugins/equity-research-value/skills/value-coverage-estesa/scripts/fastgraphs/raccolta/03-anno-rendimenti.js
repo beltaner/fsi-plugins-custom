@@ -1,0 +1,9 @@
+// 03 - Dividendi per esercizio, 52 settimane (chiusure, minimi, massimi, volumi), rendimenti a 1, 3 e 5 anni, P/E.
+const o=[],q=a=>a.map(t=>t.replace(/(Sales|Revenue|Dividend) per share |Change from the year before /g,'')).join('|'),r=a=>{const m={};a.forEach(t=>{const x=t.match(/^(\S+) \((.*)\) Share price ([+-]?[\d.,]+)% Dividends ([+-]?[\d.,]+)% Total return.*?([+-]?[\d.,]+)%$/);if(x)m[x[1]]=x.slice(1).join(';')});return Object.values(m).join('|')};const sp=F.nx(F.g('Fair Value Ratio',0));o.push('SPS '+q(await F.tips(sp,'.highcharts-point',30)));
+const yr=F.H().find(s=>[...s.querySelectorAll('.highcharts-series')].some(g=>g.querySelectorAll('.highcharts-point').length>200));
+const dv=F.nx(sp);if(dv!==yr)o.push('DIV '+q(await F.tips(dv,'.highcharts-point',30)));
+const c=F.P(yr,F.st(yr,'graphs-price')).map(z=>z[1]),rg=F.n([...yr.querySelectorAll('.highcharts-series')].map(g=>g.querySelector('path.highcharts-graph')).find(p=>(p?.getAttribute('stroke')||'').includes('day-range')||F.n(p?.getAttribute('d')).length>c.length*3)?.getAttribute('d')).filter((_,i)=>i%2),N=c.length;
+const lo=rg.slice(0,N),hi=rg.slice(-N).reverse(),vo=[...yr.querySelectorAll('.highcharts-series .highcharts-point')].map(p=>p.getBBox().height);
+o.push('C '+F.dl(c),'L '+lo.map((v,i)=>Math.round((v-c[i])*10)).join(','),'HH '+hi.map((v,i)=>Math.round((v-c[i])*10)).join(','),'V '+vo.map(v=>Math.round(v)).join(' '));
+for(const p of ['1Y','3Y','5Y']){let s=F.g('Similar companies',0);const b=F.near(p,s);if(!b)continue;b.click();await F.w(2200);s=F.g('Similar companies',0);o.push('R'+p+' '+(F.T().match(/Over the last [^|]*similar companies[^|]*/)||[''])[0]+'|'+r(await F.tips(s)));o.push('K'+p+' '+F.cut('Did earnings keep up with the price?','What do investors pay').slice(36));if(p=='5Y')o.push('PE '+(await F.tips(F.nx(s))).map(t=>t.replace(/ \S+ P\/E /,' ').replace(/ \d+-year normal P\/\w+/,'')).join('|'))}
+F.out('anno',o.join('\n'))

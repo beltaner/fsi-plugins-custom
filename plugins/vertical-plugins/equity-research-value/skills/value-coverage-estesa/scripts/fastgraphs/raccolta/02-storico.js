@@ -1,0 +1,7 @@
+// 02 - Grafico principale: tutte le finestre, serie settimanale del prezzo, linee arancione, blu e dividendi.
+let s=F.g('Fair Value Ratio',0);F.sc().scrollTop=600;await F.w(700);const R=[];
+const L=['MAX',...Array.from({length:20},(_,i)=>(20-i)+'Y')].filter(p=>F.near(p,s)&&Math.abs(F.top(F.near(p,s))-F.top(s))<200);
+for(const p of L){F.near(p,s).click();await F.w(1300);s=F.g('Fair Value Ratio',0);const l=F.tx(s),a=l.match(/Fair Value Ratio ([\d.]+)x (-?[\d.]+)%/),b=l.match(/Price \D{0,4}([\d.,]+) ?(-?[\d.]+)%/),c=F.cut('How it’s normally valued','Long term earnings persistence'),n=c.match(/normal P\/\w+\|([\d.,]+)×/),v=c.match(/P\/\w+ today\|([^|]+)/),e=c.split('The business last')[1]||'',g=e.match(/([+-][\d.,]+)%[ |]*\/yr[ |]*(?:avg[ |]*)?[A-Z]*(?:EPS|FFO|OCF|FCF)/),h=e.match(/per share growth\|([+-][\d.,]+)%/)||e.match(/([+-][\d.,]+)%[ |]*\/yr[ |]*(?:sales|revenue) per share/);R.push([p,a?.[1],a?.[2],b?.[2],n?.[1],v?.[1],g?.[1]||'ns',h?.[1]||'ns'].join('~'))}
+F.near('MAX',s).click();await F.w(1300);s=F.g('Fair Value Ratio',0);
+const pr=F.P(s,F.st(s,'graphs-price')),k=Math.ceil(pr.length/620),pk=pr.filter((_,i)=>i%k==0||i==pr.length-1),or=F.P(s,F.st(s,'--warning')),bl=F.P(s,F.st(s,'--primary')),dv=F.st(s,'div-line')?F.P(s,F.st(s,'div-line')):[];
+F.out('storico',[R.join('\n'),'X '+F.dl(or.map(z=>z[0])),'O '+F.dl(or.map(z=>z[1])),'B '+F.dl(bl.map(z=>z[1])),'D '+F.dl(dv.map(z=>z[1])),'PX '+pr[0][0].toFixed(2)+' '+pk[1][0].toFixed(2)+' '+pr[pr.length-1][0].toFixed(2)+' '+k,'P '+F.dl(pk.map(z=>z[1]))].join('\n'))

@@ -20,7 +20,8 @@ producing any output.
 - **Magnitudes:** "mld" for billions ("$9,9 mld"), "mln" for millions
   ("$859 mln"). Dollar sign before the number.
 - **Negative numbers:** parentheses in tables; minus sign acceptable in prose.
-- **Standard Italian section titles** (use exactly these — 17 sections):
+- **Standard Italian section titles** (use exactly these — 17 sections written by Task 6
+  plus section 18 written by Task 7):
   1. Quadro di sintesi
   2. Analisi del Settore
   3. Profilo Societario e Modello di Business
@@ -38,6 +39,7 @@ producing any output.
   15. Scenari Bull / Base / Bear
   16. Management e Governance
   17. Catalizzatori e Monitoraggio
+  18. {Società} nella Lettura di FAST Graphs (added by Task 7)
   + closing unnumbered section: "Metodologia e Fonti"
   Note: the golden-reference ICE report predates the transcript phase and shows
   only 16 sections (no "Evoluzione su 8 Trimestri"). Use ICE for VISUAL identity
@@ -136,6 +138,16 @@ In order:
   (e.g. lambda x, _: f"{x:,.1f}".replace(",", "X").replace(".", ",").replace("X", "."))
 - Embed the figure number in the title string when saving each PNG; keep a
   running counter consistent with the insertion order planned for Task 5.
+
+### Exception: the FAST Graphs figures (section 18)
+- Figures named `{TICKER}_fg-*.png` follow the look of the FAST Graphs pages, not
+  the house palette: green area, orange fair-value line, blue normal-multiple line,
+  black price, grey cards, colored verdict labels, Inter typeface. They come only
+  from `scripts/fastgraphs/crea.py`; do not restyle them with matplotlib.
+- They carry no figure number and no source inside the image: number, comment and
+  source are in the caption and in "Metodologia e Fonti".
+- They are redrawn from the values of the page. No screenshot, no platform logo.
+- Everything written inside them is in Italian with Italian number formats.
 
 ## 4. Editorial Style
 
