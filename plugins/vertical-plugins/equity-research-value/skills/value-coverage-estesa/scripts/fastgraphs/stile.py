@@ -15,7 +15,7 @@ body{font-family:Inter,"Inter Display",sans-serif;color:#141726;background:#fff;
 .big{font-size:22px;line-height:28px;font-weight:400}
 .big small{font-size:15px;color:#667085}
 .g{color:#667085}.b{font-weight:500;color:#141726}
-.gr{color:#168a66}.rd{color:#d61a44}
+.gr{color:#168a66}.or{color:#e46500}.rd{color:#d61a44}
 .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:1px 0}
 .row span:first-child{color:#667085}.row span:last-child{font-weight:500;text-align:right;white-space:nowrap}
 .pill{display:inline-flex;align-items:center;gap:4px;border-radius:5px;padding:2px 8px;font-size:13px;line-height:19px;font-weight:500;white-space:nowrap}
