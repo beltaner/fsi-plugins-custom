@@ -89,6 +89,13 @@ def retta(X, Y, W=None):
     return my - k * mx, k
 
 
+def ascisse(x0, x1, x2, passo, n):
+    """Posizioni degli n punti del prezzo. x1 e' arrotondato a due decimali: moltiplicato per centinaia di punti porterebbe la linea oltre
+    la data di oggi, quindi serve solo a contare i punti originali (uno ogni `passo`), e il passo esatto viene dai due estremi."""
+    u = min(range(passo * (n - 2) + 1, passo * (n - 1) + 1), key=lambda q: abs(q - (x2 - x0) * passo / (x1 - x0)))
+    return [x0 + (x2 - x0) * passo / u * i for i in range(n - 1)] + [x2]
+
+
 MESI = dict(zip('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(), range(1, 13)))
 
 
@@ -126,7 +133,7 @@ def carica(cartella):
     for a_, y_ in zip(A, K):
         if a_ > .25 * max(A) and abs(usd(y_) / a_ - 1) > .04: avv.append(f'scala del grafico storico: letto {usd(y_):.1f}, atteso {a_:.1f}')
     if y0 not in eps: eps[y0] = round(max(usd(O[0]), 0) / fv0, 2) if usd(O[0]) > .004 * max(A) else 0.0; D['eps_ricavato'] = y0
-    D['eps'] = eps; D['fin'] = W; NP = len(P); xs = [px0 + (px1 - px0) * i for i in range(NP - 1)] + [px2]
+    D['eps'] = eps; D['fin'] = W; NP = len(P); xs = ascisse(px0, px1, px2, int(passo), NP)
     U = ANNI + [D['u_oggi']]
     def u(x):
         i = max(0, min(len(X) - 2, next((i for i in range(len(X) - 1) if x <= X[i + 1]), len(X) - 2))); return U[i] + (x - X[i]) * (U[i + 1] - U[i]) / (X[i + 1] - X[i])

@@ -1,7 +1,7 @@
 {
   "name": "equity-research-value",
   "displayName": "Equity Research (Value Style)",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Personal value-investing add-on to equity-research. Adds two value-coverage skills producing a quality-first initiating coverage with MOS-based rating and operational price levels.",
   "author": {
     "name": "beltaner"

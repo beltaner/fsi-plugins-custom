@@ -51,7 +51,7 @@ dec = lambda v, u: nit(v / u[0], 2 if u[0] == 1e9 else 1 if abs(v) < 1e8 else 0)
 
 
 # ---------- grafico FAST Graphs
-def fastgraph(W, H, U, E, fv, npe, ymax, st, labels=None, call=None, oggi=None, L=44, R=98, small=False, xl=None, div=None):
+def fastgraph(W, H, U, E, fv, npe, ymax, st, labels=None, call=None, oggi=None, L=44, R=98, small=False, xl=None, div=None, fascia=False):
     """U: posizioni degli esercizi (l'ultima puo' essere oggi), E: utili per azione, oggi: da dove cominciano le stime."""
     s = S(W, H); T = 10; B = H - (78 if labels and len(labels) > 3 else 61 if labels else 18); a, b = U[0], U[-1]; x = lambda u: L + (u - a) * (W - L - R) / (b - a); y = lambda v: B - min(v, ymax) * (B - T) / ymax; X1 = x(b)
     for r0, r1 in ((2007.96, 2009.46), (2020.12, 2020.33)):   # recessioni americane NBER
@@ -70,6 +70,8 @@ def fastgraph(W, H, U, E, fv, npe, ymax, st, labels=None, call=None, oggi=None, 
         else: fuori = None
         c = v + 1
     else: fuori = None
+    if fascia and div:   # i dividendi sommati agli utili, come nella pagina Summary
+        dd = dict(div); F_ = [(x(u), y(max(e, 0) * fv + dd[u])) for u, e in zip(U, E) if u in dd]; s.path(F_ + [(F_[-1][0], B), (F_[0][0], B)], 'none', 0, fill='#ccffc8', close=True)
     s.path(O[:c] + [(O[c - 1][0], B), (x(a), B)], 'none', 0, fill=AREA, close=True)
     if c < len(O): s.path(O[c - 1:] + [(X1, B), (O[c - 1][0], B)], 'none', 0, fill=AREAE, close=True)
     if div: s.path([(x(u), y(v)) for u, v in div if a - .01 <= u <= b + .01], '#fed257', 1.8)
@@ -81,7 +83,7 @@ def fastgraph(W, H, U, E, fv, npe, ymax, st, labels=None, call=None, oggi=None, 
     s.path([(x(u), y(v)) for u, v in zip(D['pu'], D['pv']) if a - .01 <= u <= b + .001], INK, 1.2 if small else 1.7)
     for p in O: s.house(*p, k=.72 if small else .85 if f else 1)
     if labels:
-        z = 9 if len(U) > 17 else 10.5; pw = min(x(q) - x(p) for p, q in zip(U, U[1:])) if len(U) > 1 else 99
+        z = 7.7 if len(U) > 22 else 9 if len(U) > 17 else 10.5; pw = min(x(q) - x(p) for p, q in zip(U, U[1:])) if len(U) > 1 else 99
         for i, (n, row) in enumerate(labels):
             yy = B + 20 + i * 17; s.t(2, yy, n, 11 if z > 10 else 10, GREY)
             for u, v in row.items(): s.t(x(u), yy, v, z, RED if v.startswith('-') and v != '--' and i == 2 else INK, 'middle', 600 if i in (1, 3) else 400)
@@ -96,8 +98,8 @@ def fastgraph(W, H, U, E, fv, npe, ymax, st, labels=None, call=None, oggi=None, 
     return s.out()
 
 
-def leg(div=False):
-    g = [f'<span><svg width="11" height="10" style="display:inline-block;vertical-align:-1px;margin-right:4px"><path d="M1 9V5L5.5 1L10 5V9Z" fill="#fff" stroke="#141726" stroke-width="1.2"/></svg>Fair Value Ratio</span>', f'<span><i class="dt" style="background:#0f69ff"></i>{D["mult"]} normale</span>', '<span><i class="ln" style="background:#fed257"></i>Dividendi</span>' if div else '', '<span><i class="ln" style="background:#141726"></i>Prezzo</span>']
+def leg(div=False, fascia=False):
+    g = ['<span><i style="background:#ccffc8"></i>Dividendi sopra gli utili</span>' if fascia else '', f'<span><svg width="11" height="10" style="display:inline-block;vertical-align:-1px;margin-right:4px"><path d="M1 9V5L5.5 1L10 5V9Z" fill="#fff" stroke="#141726" stroke-width="1.2"/></svg>Fair Value Ratio</span>', f'<span><i class="dt" style="background:#0f69ff"></i>{D["mult"]} normale</span>', '<span><i class="ln" style="background:#fed257"></i>Dividendi</span>' if div else '', '<span><i class="ln" style="background:#141726"></i>Prezzo</span>']
     return '<div class="leg">' + ''.join(g) + '</div>'
 
 
@@ -143,8 +145,10 @@ def grafico_sommario():
     key = (f'<div class="card" style="margin-top:10px;display:grid;grid-template-columns:230px 1fr 1fr;gap:24px;align-items:start"><div><div class="ct" style="text-align:center">Legenda del grafico</div><div style="display:flex;justify-content:space-between;text-align:center;font-size:12px;margin-top:4px"><div><span class="pill pg">{I(K["cresc"])}</span><br>Crescita</div><div><span class="pill po">{I(K["fv"])}</span><br>Fair value</div><div><span class="pill" style="background:#dfeaff;color:#0f55cc">{I(K["n"])}</span><br>{D["mult"]} normale</div></div></div>'
            '<div style="font-size:13px">' + r(D['mult'] + ' combinato', next((v for k, v in kvv.items() if k.startswith('Blended')), '--')) + r('Rendimento degli utili', next((v for k, v in kvv.items() if k.endswith('Yld') and not k.startswith('Div')), '--')) + r('Rendimento da dividendo', g('Div Yld')) + r('Rating S&amp;P', g('S&P Credit Rating')) + '</div><div style="font-size:13px">' + r('Capitalizzazione', g('Market Cap')) + r('TEV', g('TEV')) + r('Debito LT su capitale', g('LT Debt/Capital')) + r('Paese', 'Stati Uniti' if g('Country') == 'United States' else g('Country')) + '</div></div>')
     fin = ['MAX'] + [f'{i}Y' for i in range(min(19, len(A) - 2), 0, -1)]
-    if len(fin) > 15: fin = [x for x in fin if x == 'MAX' or int(x[:-1]) <= 12 or int(x[:-1]) % 5 == 0]
-    return SEL() + BT('MAX', fin) + fastgraph(756, 380, A, E, fv, n, st * math.ceil(m / st), st, righe({k: (fye(k),) + D['eps_tab'][k] for k in A[1:]}), oggi=u, R=20, div=None) + leg() + key
+    dv = {**dict(D['div']['serie']), **{k: num(v[2]) for k, v in D['eps_tab'].items() if num(v[2]) is not None}} if D['div'] else {}   # dividendo per azione, anche quello stimato
+    dl = [(k, dv[k] * fv) for k in A if dv.get(k)]
+    if dl: m = max(m, max(max(D['eps'][k], 0) * fv + v for k, v in dl)); st = passo(m * 1.02, 7)
+    return SEL() + BT('MAX', [w['k'] for w in D['fin']]) + fastgraph(756, 380, A, E, fv, n, st * math.ceil(m / st), st, righe({k: (fye(k),) + D['eps_tab'][k] for k in A[1:]}), oggi=u, R=20, div=dl, fascia=True) + leg(bool(dl), bool(dl)) + key
 
 
 def sei_finestre():
@@ -177,7 +181,7 @@ def colonne(P, W, H, col, f, ogni=1, rosso=()):
     s = S(W, H); m = max(v for _, v in P); n = len(P); pw = (W - 10) / n; bw = pw * .68
     for i, (k, v) in enumerate(P):
         x = 8 + i * pw; h = max(v, 0) / m * (H - 56); s.col(x, H - 36 - h, bw, h, RED if k in rosso else col)
-        if (n - 1 - i) % ogni == 0 or v == m or (k in rosso and P[i - 1][1] != m): s.t(x + bw / 2, H - 42 - h, f(v), 10 if n < 14 else 9, INK, 'middle', 500)
+        if (n - 1 - i) % ogni == 0 or (v == m and ogni == 1) or (k in rosso and P[i - 1][1] != m): s.t(x + bw / 2, H - 42 - h, f(v), 10 if n < 14 else 9, INK, 'middle', 500)
         if (n - 1 - i) % ogni == 0: s.t(x + bw / 2, H - 18, fye(k), 10 if n < 14 else 9, GREY, 'middle')
     return s.out()
 
@@ -197,7 +201,7 @@ def dividendi():
     d = D['div']; P = d['serie']; giu = [k for (_, a), (k, b) in zip(P, P[1:]) if b < a - .001]; a, b, c, e = d['sic']
     c1 = f'<div class="card" style="display:grid;grid-template-columns:290px 1fr;gap:22px"><div><div class="ct">Andamento del dividendo</div>{gd(d["giud"])}<div style="height:8px"></div>' + kvr(d['kv']) + f'<div class="p" style="font-size:13px;line-height:18px">{fr(d["fr"])}</div></div><div><div class="g" style="font-size:13px">Dividendo per azione per esercizio, {D["valuta"]}</div>' + colonne(P, 408, 220, ORANGE, lambda v: nit(v), 1 if len(P) < 14 else 2, giu) + (f'<div class="g" style="font-size:12px">In rosso gli anni in cui il dividendo dell\'esercizio è sceso.</div>' if giu else '') + '</div></div>'
     s = S(330, 44); D4 = d['date'][-4:]; [(s.dot(20 + i * 97, 8, 5, GREY), s.t(20 + i * 97, 26, I(z[0]), 12, INK, 'middle', 500), s.t(20 + i * 97, 41, data_it(z[1]), 11, GREY, 'middle')) for i, z in enumerate(D4)]
-    c2 = f'<div class="card"><div class="ct">Sicurezza e date</div><div style="display:flex;justify-content:space-between;align-items:center"><div class="big">{I(b)} <small>della cassa libera</small></div>{gd(a)}</div>' + f'<div class="trk" style="flex:none;margin:6px 0"><i style="width:{min(num(b), 100):.0f}%;background:{GREEN if num(b) < 75 else ORANGE}"></i></div><div class="p" style="font-size:13px;line-height:18px;margin-bottom:10px">{fr(e)}</div><div class="g" style="font-size:12.5px;margin-bottom:6px">Ultime date</div>' + s.out() + f'<div class="g" style="font-size:12.5px;margin-top:4px">{fr(d["fr2"])}</div></div>'
+    c2 = f'<div class="card"><div class="ct">Sicurezza e date</div><div style="display:flex;justify-content:space-between;align-items:center"><div class="big">{I(b)} <small>della cassa libera</small></div>{gd(a)}</div>' + f'<div class="trk" style="flex:none;margin:6px 0"><i style="width:{min(num(b), 100):.0f}%;background:{ORANGE if giud(a)[1] in "or" else GREEN}"></i></div><div class="p" style="font-size:13px;line-height:18px;margin-bottom:10px">{fr(e)}</div><div class="g" style="font-size:12.5px;margin-bottom:6px">Ultime date</div>' + s.out() + f'<div class="g" style="font-size:12.5px;margin-top:4px">{fr(d["fr2"])}</div></div>'
     c3 = '<div class="card"><div class="ct">Dividendi di società simili</div>' + TT + '<table class="tt" style="font-size:13px"><tr><th>Società</th><th style="padding-right:12px;white-space:nowrap">Aumenti di fila</th><th>Rendimento</th></tr>' + ''.join(f'<tr><td>{corto(n)}<br><span class="g" style="font-size:11.5px">{t}</span></td><td>{(x.split()[0] + (" anno" if x.split()[0] == "1" else " anni")) if x.strip() not in ("--", "") else "--"}</td><td>{I(y)}</td></tr>'.replace('</span></td><td>', '</span></td><td style="padding-right:12px">') for n, t, x, y in d['simili']) + '</table></div>'
     return '<div class="h2">Quanto sono affidabili i dividendi?</div><div class="sub">Rendimento, crescita e sicurezza della distribuzione, con le ultime date e il confronto con società simili.</div>' + c1 + '<div class="grid2" style="margin-top:12px">' + c2 + c3 + '</div>'
 
@@ -238,7 +242,7 @@ def corto(n): return I(re.sub(r',? (Inc\.?|Corporation|Corp\.?|Ltd\.?|plc|PLC|N\
 
 
 def retbars(W, soc, rowh=38, LW=210, nomi=True):
-    P = [(t, n, num(p), num(d) or 0, num(r)) for t, n, p, d, r in soc]; P.sort(key=lambda z: -z[4]); lo, hi, st = scala([min(0, z[2], z[4]) for z in P] + [max(0, z[2], z[4]) for z in P], 11 if nomi else 6); H = len(P) * rowh + 30; s = S(W, H); R = 60; x = lambda v: LW + (v - lo) * (W - LW - R) / (hi - lo); B = len(P) * rowh; v = lo
+    P = [(t, n, num(p), num(d) or 0, num(r)) for t, n, p, d, r in soc]; P.sort(key=lambda z: -z[4]); lo, hi, st = scala([min(0, z[2], z[4]) for z in P] + [max(0, z[2], z[4], z[3] if z[2] < 0 else 0) for z in P], 11 if nomi else 6); H = len(P) * rowh + 30; s = S(W, H); R = 60; x = lambda v: LW + (v - lo) * (W - LW - R) / (hi - lo); B = len(P) * rowh; v = lo
     for i, z in enumerate(P):
         k = 'g' if z[0] == sig() else 's' if z[0] == 'SPY:US' else ''
         if k: s.rect(LW, i * rowh, W - LW - R, rowh, '#fff3eb' if k == 's' else '#eff4ff')
@@ -246,7 +250,7 @@ def retbars(W, soc, rowh=38, LW=210, nomi=True):
     s.line(x(0), 0, x(0), B, '#4a5368', 1)
     for i, (t, n, p, dv, tot) in enumerate(P):
         c = BLUE if t == sig() else ORANGE if t == 'SPY:US' else GREY; y = i * rowh + rowh / 2; h = min(18, rowh * .5); a, b = sorted((x(0), x(p))); s.rect(a, y - h / 2, max(b - a, 1.2), h, c)
-        if dv > 0: s.rect(x(p), y - h / 2, x(p + dv) - x(p), h, c, 0, '', .4)
+        if dv > 0: z0 = max(p, 0); s.rect(x(z0), y - h / 2, x(z0 + dv) - x(z0), h, c, 0, '', .4)
         lab = f'{t} ({corto(n)[:26]})' if nomi and t != 'SPY:US' else 'SPY:US (State Street SPDR S&amp;P 500)' if nomi else t; s.t(LW - 8, y + 4, lab, 11.5, INK, 'end', 600 if t == sig() else 400); s.t(W - R + 10, y + 4, nit(tot, 1, True) + '%', 12, RED if tot < 0 else INK, 'start', 500)
     return s.out()
 
@@ -328,7 +332,7 @@ def previsioni_quadro():
     sc = lambda z, on: f'<div style="border:{"2px solid #fe7100" if on else "1px solid #dce1e8"};background:{"#fff6f0" if on else "#fff"};border-radius:9px;padding:9px 10px;display:flex;justify-content:space-between;font-size:13px;line-height:19px"><div><div style="font-weight:500">{SCN(z["nome"])}</div><div class="g">{m}: <span class="b">{I(z["da"])}× → {I(z["a"])}×</span></div></div><div style="text-align:right"><div class="{segno(z["r"])}" style="font-size:15px">{I(z["r"])}</div><div class="g">l\'anno</div></div></div>'
     v = p['kv']; sotto = 'below' in v[4][1]; su = num(v[0][1]) >= 0
     return ('<div class="h2">Che cosa indicano le previsioni?</div><div class="sub">Scenari di rendimento costruiti sulle stime degli analisti, e da dove verrebbe quel rendimento.</div>' + f'<div class="ban" style="background:{"#eef7f4" if su else "#fdeff2"}">' + (TUP if su else TDN) + f'<div class="t">{fr(p["tit"])}</div><div class="d">{fr(p["fr"])}</div></div>'
-            '<div class="strip" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px">' + k(f'Crescita {D["sig"]} attesa', I(v[0][1].split()[0]), f"consenso fino al {v[0][2].split()[-1]}") + k(f'{m} di fair value', I(v[1][1]), 'fair value FAST Graphs') + k(f'{m} normale a {y5} anni', I(v[2][1]), 'quanto ha pagato il mercato') + k(f'{m} di oggi', I(v[3][1]), I(v[3][2])) + k('Prezzo e fair value', I(v[4][1]).replace('below', 'sotto').replace('above', 'sopra'), I(v[4][2]).replace(' vs ', ' contro '), 'gr' if sotto else 'rd')
+            '<div class="strip" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px">' + k(f'Crescita {D["sig"]} attesa', I(v[0][1].split()[0]), f"consenso fino al {v[0][2].split()[-1]}") + k(f'{m} di fair value', I(v[1][1]), 'fair value FAST Graphs') + k(f'{m} normale a {y5} anni', I(v[2][1]), 'quanto ha pagato il mercato') + k(f'{m} di oggi', I(v[3][1]), I(v[3][2])) + k('Prezzo e fair value', I(v[4][1]).replace('below', 'sotto').replace('above', 'sopra'), I(v[4][2]).replace(' vs ', ' contro '), 'gr' if sotto else 'or')
             + f'</div><div class="ct">Prezzo e utili, dal FY{p["da_a"][0]} al FY{p["da_a"][1]}</div><div class="g" style="margin-bottom:8px">Dove potrebbe trovarsi il {m} a {q}</div><div class="grid3" style="gap:8px">' + ''.join(sc(z, i == 0) for i, z in enumerate(p['sc'])) + '</div>')
 
 
@@ -366,16 +370,17 @@ def previsioni():
 
 @fg
 def da_dove_viene():
-    p = D['prev']; q = p['quando'].split(); fine = f'{MESE[q[0][:3]].capitalize()[:3]} {q[1]}'
+    p = D['prev']; m = re.search(r'by (\w+ \d{4})', p['sc'][0]['fr']); q = (m[1] if m else p['quando']).split();   # la data degli scenari, che puo' non essere quella del riquadro in alto
+    fine = f'{MESE[q[0][:3]].capitalize()[:3]} {q[1]}'
     def w(z, on):
         a, u, dv, pe, e = z['x']; L = [0, a, a + u, a + u + dv, a + u + dv + pe]; m = max(max(sum(s_['x'][:i]) for i in range(1, 5)) for s_ in p['sc']) * 1.14; m = max(m, max(s_['x'][4] for s_ in p['sc']) * 1.14); s = S(220, 232); B = 196; y = lambda v: B - v * (B - 22) / m; X = [1, 46, 91, 136, 181]; bw = 36
-        for i, (lo, hi, c) in enumerate([(0, a, INK), (L[1], L[2], AREA if u >= 0 else RED), (L[2], L[3], '#98fb98'), (L[3], L[4], ORANGE), (0, e, INK)]):
+        for i, (lo, hi, c) in enumerate([(0, a, INK), (L[1], L[2], AREA if u >= 0 else RED), (L[2], L[3], '#98fb98'), (L[3], L[4], RED), (0, e, INK)]):
             t, b = y(max(lo, hi)), y(min(lo, hi)); h = max(b - t, 3); s.rect(X[i], t if b - t >= 3 else b - 3, bw, h, c, 2); s.t(X[i] + bw / 2, (t if b - t >= 3 else b - 3) - 7, I(z['v'][i]), 9.6 if len(z['v'][i]) < 9 else 8.6, INK, 'middle', 600)
         s.line(0, B, 220, B, GRID)
         for i, l in enumerate(('Oggi', 'Utili', 'Divid.', D['mult'], fine)): s.t(X[i] + bw / 2, B + 16, l, 10, GREY, 'middle')
         t = {'T': f'Torna al fair value ({I(z["a"])}×)', 'B': f'Torna alla norma ({I(z["a"])}×)', 'S': f"Resta dov'è ({I(z['a'])}×)"}['T' if on else 'S' if z['nome'].startswith('Stays') else 'B']
         return f'<div class="card" style="padding:12px 9px;{"border:2px solid #fe7100;background:#fffaf6" if on else ""}"><div class="ct" style="font-size:14.5px">{t}</div><div class="g" style="font-size:12.5px">Rendimento totale</div><div class="big {segno(z["r"])}">{I(z["r"])} <small>l\'anno</small></div>{s.out()}</div>'
-    g = I(p['kv'][0][1].split()[0]); return f'<div class="ct">Da dove viene questo rendimento</div><div class="g" style="margin-bottom:8px">Prezzo di oggi, contributo degli utili, dei dividendi e della variazione del {D["mult"]}, prezzo a {MESE[q[0][:3]]} {q[1]}. In tutti e tre i casi gli utili per azione crescono {art("del", g)}{g} l\'anno.</div><div class="grid3">' + ''.join(w(z, i == 0) for i, z in enumerate(p['sc'])) + '</div>'
+    g = I(p['kv'][0][1].split()[0]); return f'<div class="ct">Da dove viene questo rendimento</div><div class="g" style="margin-bottom:8px">Prezzo di oggi, contributo degli utili, dei dividendi e della variazione del {D["mult"]}, prezzo a {MESE[q[0][:3]]} {q[1]}. La piattaforma indica per tutti e tre i casi utili per azione in crescita {art("del", g)}{g} l\'anno.</div><div class="grid3">' + ''.join(w(z, i == 0) for i, z in enumerate(p['sc'])) + '</div>'
 
 
 @fg
@@ -383,7 +388,7 @@ def domande_stime():
     A, B_, G, X_ = D['dom']; ends = lambda a, b: f'<div style="display:flex;justify-content:space-between;font-size:12px;color:#667085"><span>{a}</span><span>{b}</span></div>'
     c = lambda t, b, sm, p, rows, tx, g: f'<div class="card" style="display:flex;flex-direction:column"><div class="ct">{t}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><div class="big">{b} <small>{sm}</small></div>{p}</div>{rows}<div class="p" style="font-size:13px;line-height:18px;margin-bottom:12px">{tx}</div><div style="margin-top:auto">{g}</div></div>'
     a = S(338, 30); w = 338 / 3 - 2; [a.rect(i * (w + 3), 8, w, 11, k, 5.5) for i, k in enumerate(('#f6bbc8', '#d19b00', '#bce3d7') if 33 <= num(A['big']) < 67 else ('#f6bbc8', '#f0dfae', '#20a37a') if num(A['big']) >= 67 else ('#e11d48', '#f0dfae', '#bce3d7'))]; a.rect(338 * num(A['big']) / 100 - 1.5, 2, 3, 23, INK)
-    b = S(338, 66); f = lambda p: (4 + p[0] * 3.3, 2 + p[1] * .62); su = num(B_['big']) >= 0; cc = GREEN if su else RED
+    b = S(338, 66); f = lambda p: (4 + p[0] * 3.3, 2 + p[1] * .62); su = num(B_['big']) >= 0; cc = GREEN if su else ORANGE
     if D['rev']: P = D['rev']; b.path([f(p) for p in P], cc, 2); b.dot(*f(P[0]), 4, cc); b.dot(*f(P[-1]), 4, cc); y0, y1 = f(P[0])[1], f(P[-1])[1]; b.t(2, y0 - 12 if y0 > 24 else y0 + 18, I(B_['dopo'][0]), 11.5, INK, 'start', 500); yl = f(max((p for p in P if p[0] <= 88), key=lambda p: p[0]))[1]; piatta = y1 < 30 and abs(yl - y1) < 13; b.t(334 if piatta or y1 >= 30 else 300, y1 + 20 if piatta else y1 + 4 if y1 < 30 else y1 - 9, I(B_['dopo'][1]), 11.5, INK, 'end', 500)
     lo, hi = (num(z) for z in X_['big'].split('–')); md = num(X_['kv'][0][1]); d = S(338, 30); d.rect(0, 8, 338, 11, '#dce1e8', 5.5); d.rect(39, 8, 260, 11, BLUE, 5.5); d.rect(39 + (md - lo) * 260 / (hi - lo) - 1.5, 2, 3, 23, INK); v, e = num(G['big']), num(G['kv'][0][1]); mx = max(v, e, .1); nx = lambda t: t.split()[0]
     return ('<div class="ct" style="margin-bottom:8px">Domande frequenti sulle stime</div><div class="grid2">' + c('Quanto sono state accurate le stime?', nx(A['big']), '/100', gd(A['giud']), kvr(A['kv']), fr(A['fr']), a.out() + ends('Rischio alto', 'Rischio basso')) + c('Le stime salgono o scendono?', I(nx(B_['big'])), D['sig'] + ' stimato', gd(B_['giud']), kvr(B_['kv']), fr(B_['fr']), b.out() + ends('12 mesi fa', 'Oggi'))
@@ -411,10 +416,10 @@ def ultimo_trimestre():
     def c(k, v, f, ti):
         s = S(210, 128); m = max(max(v), .001); bw = 23; col = '#0f69ff'; giu = k['br'][0] in '-−'
         for i, x in enumerate(v): h = max(x, 0) / m * 62; s.col(i * 26.7, 104 - h, bw, h, BLUE if i == 7 else '#9bbffc' if i == 3 else '#cdd4df', 3); s.t(i * 26.7 + bw / 2, 99 if h > 14 else 104 - h - 3, f(x), 8.6, '#fff' if i == 7 and h > 14 else INK, 'middle', 500)
-        x3, x7 = 3 * 26.7 + bw / 2, 7 * 26.7 + bw / 2; s.path([(x3, 104 - max(v[3], 0) / m * 62 - 3), (x3, 30), (x7, 30), (x7, 104 - max(v[7], 0) / m * 62 - 3)], BLUE, 1.6); s.rect((x3 + x7) / 2 - 32, 6, 64, 20, '#fbe0e6' if giu else '#e0f1ec', 4); s.t((x3 + x7) / 2, 20.5, I(k['br'].replace('pts', 'pt')), 12.5, '#d61a44' if giu else '#14805e', 'middle', 500); s.t(0, 122, k['da'], 11, GREY); s.t(210, 122, k['a'], 11, GREY, 'end')
-        return f'<div class="card"><div class="ct" style="font-size:15px">{ti}</div><div class="big">{I(k["big"])}</div><div style="font-size:13px">{kvr(k["kv"])}</div><div style="height:8px"></div>{s.out()}</div>'
-    ok = t['tit'].startswith('Beat on rev') and 'missed' not in t['tit']; g = lambda b: len(eps) == 8
-    return ('<div style="display:flex;justify-content:space-between"><div><div class="h2">Come sono andati gli ultimi risultati?</div><div class="sub">L\'ultimo trimestre contro un anno prima e contro le stime degli analisti.</div></div>' + f'<div class="g">{t["q"]}</div></div><div class="ban" style="background:{"#eef7f4" if ok else "#fdf3ea"}">' + (TUP if ok else TDN) + f'<div class="t">{fr(t["tit"])}</div><div class="d">{fr(t["fr"])}</div></div><div class="grid3">'
+        x3, x7 = 3 * 26.7 + bw / 2, 7 * 26.7 + bw / 2; s.path([(x3, 104 - max(v[3], 0) / m * 62 - 3), (x3, 30), (x7, 30), (x7, 104 - max(v[7], 0) / m * 62 - 3)], BLUE, 1.6); punti = 'pts' in k['br']; s.rect((x3 + x7) / 2 - 32, 6, 64, 20, '#f7f9fc' if punti else '#ffe9d9' if giu else '#e0f1ec', 4, 'stroke="#dce1e8"' if punti else ''); s.t((x3 + x7) / 2, 20.5, I(k['br'].replace('pts', 'pt')), 12.5, INK if punti else '#d95f00' if giu else '#14805e', 'middle', 500); s.t(0, 122, k['da'], 11, GREY); s.t(210, 122, k['a'], 11, GREY, 'end')
+        return f'<div class="card"><div class="ct" style="font-size:15px">{ti}</div><div class="big">{I(k["big"])}</div><div style="font-size:13px">{kvr(k["kv"]).replace("class=\"rd\"", "" if "pts" in k["br"] else "style=\"color:#d95f00\"")}</div><div style="height:8px"></div>{s.out()}</div>'
+    ok = t['tit'].startswith('Beat on rev') and 'missed' not in t['tit']; mix = t['tit'].startswith('Mixed')
+    return ('<div style="display:flex;justify-content:space-between"><div><div class="h2">Come sono andati gli ultimi risultati?</div><div class="sub">L\'ultimo trimestre contro un anno prima e contro le stime degli analisti.</div></div>' + f'<div class="g">{t["q"]}</div></div><div class="ban" style="background:{"#eef7f4" if ok else "#eff4ff" if mix else "#fdf3ea"}">' + (TUP if ok else TUP.replace('#20a37a', '#0f69ff') if mix else TDN) + f'<div class="t">{fr(t["tit"])}</div><div class="d">{fr(t["fr"])}</div></div><div class="grid3">'
             + c(K[0], r, lambda x: nit(x / u[0], 2 if max(r) / u[0] < 100 else 0), 'Ricavi') + c(K[1], eps, lambda x: nit(x), D['sig'] + ' rettificato') + c(K[2], D['q_mar'], lambda x: nit(x, 1), 'Margine netto, 12 mesi') + '</div>')
 
 
@@ -487,7 +492,8 @@ SUB2 = {'free cash flow ÷ adjusted net income, 5 years': '5 anni', 'net debt ÷
 
 
 def head(t, k):
-    z = D['fin4'][k]; m = re.match(r'(\S+) (.*)', z['big']); return f'<div style="display:grid;grid-template-columns:1fr 250px;gap:20px"><div><div class="h2" style="font-size:18px;font-weight:500">{t}</div><div class="g">{fr(z["fr"])}</div></div><div style="text-align:right"><div class="big" style="font-size:22px"><span style="font-weight:600">{I(m[1])}</span> <small>{SUB.get(m[2], m[2])}</small></div>{gd(z["giud"])} <span class="g" style="font-size:12.5px">{SUB2.get(z["sub"], z["sub"])}</span></div></div>'
+    z = D['fin4'][k]; m = re.match(r'(\S+) (.*)', z['big'].replace('No net debt', 'Nessun debito netto')); q = re.fullmatch(r'cash is ([\d.]+)× its debt', z['sub']); sub = f'la cassa è {I(q[1])} volte il debito' if q else SUB2.get(z['sub'], z['sub'])
+    return f'<div style="display:grid;grid-template-columns:1fr 250px;gap:20px"><div><div class="h2" style="font-size:18px;font-weight:500">{t}</div><div class="g">{fr(z["fr"])}</div></div><div style="text-align:right"><div class="big" style="font-size:22px"><span style="font-weight:600">{I(m[1])}</span> <small>{SUB.get(m[2], m[2])}</small></div>{gd(z["giud"])} <span class="g" style="font-size:12.5px">{sub}</span></div></div>'
 
 
 def cols(W, H, ser, colr, fmt, wd=30, gap=2, dentro=False, base=24, fin=None):
@@ -497,7 +503,7 @@ def cols(W, H, ser, colr, fmt, wd=30, gap=2, dentro=False, base=24, fin=None):
         c = pw * (i + .5)
         if dentro:
             v = ser[0][i]; b(c - wd / 2, v, wd, colr[0]); s.t(c, Z - v * k_ - 6, fmt(v), 11, INK, 'middle', 500); v = ser[1][i]
-            if v is not None: b(c - wd * .21, v, wd * .42, colr[1], 2); h = v * k_; s.t(c, Z - max(h, 0) - 4, (fin or fmt)(v), 9.5, '#fff', 'middle', 600)
+            if v is not None: b(c - wd * .21, v, wd * .42, colr[1], 2); h = v * k_; intero = wd * .42 < 26 and h > 24 and len((fin or fmt)(v)) > 3; s.t(c, Z - max(h, 0) - 4, (fin or fmt)(v), 9.5, '#fff', 'middle', 600) if not intero else s.a(f'<text x="{c + 3.2:.1f}" y="{Z - h / 2:.1f}" transform="rotate(-90 {c + 3.2:.1f} {Z - h / 2:.1f})" font-size="9.5" fill="#fff" text-anchor="middle" font-weight="600">{(fin or fmt)(v)}</text>')
         else:
             t = len(ser) * wd + (len(ser) - 1) * gap
             for j, z in enumerate(ser): X = c - t / 2 + j * (wd + gap); b(X, z[i], wd, colr[j]); s.t(X + wd / 2, Z - max(z[i], 0) * k_ - 5, fmt(z[i]), 10.5 if len(ser) == 1 else 9.5, INK, 'middle', 500)
@@ -518,7 +524,8 @@ def quanto_guadagna():
         q = sorted(((z[i], c) for c, z, _ in P), reverse=True)
         for j, (v, c) in enumerate(q):
             up = q[j - 1][0] if j else 1e9; dn = q[j + 1][0] if j + 1 < len(q) else -1e9; su = y(v) - y(up) > 26 or j == 0; su = su if not (j == len(q) - 1 and len(q) > 1 and y(v) - y(up) < 30) else False
-            s.dot(x(i), y(v), 3.8, c, '#fff', 1.5); s.t(x(i), y(v) + (-9 if su else 17), nit(v, 0) + '%', 10, INK, 'middle', 500)
+            pag = D['w'][D['fy'][i]].get({GI: 'Gross income', OM: 'Operating income', AN: 'Adjusted net income'}[c], (0, ''))[1]   # la percentuale stampata nella pagina, non il rapporto ricalcolato
+            s.dot(x(i), y(v), 3.8, c, '#fff', 1.5); s.t(x(i), y(v) + (-9 if su else 17), I(pag) if pag else nit(v, 0) + '%', 10, INK, 'middle', 500)
     for i, k in enumerate(D['fy']): s.t(x(i), 230, k, 11, GREY, 'middle')
     b = '<div class="ct">I margini migliorano?</div><div class="g" style="min-height:40px">Margine lordo, operativo e netto rettificato, in percentuale dei ricavi.</div>' + s.out() + lg(*((t, c, 'dt') for c, _, t in P))
     return '<div class="card">' + head('Quanto guadagna la società?', 'guad') + two(a, b) + '</div>'
@@ -585,7 +592,7 @@ LI = {'Debt': '#b3123a', 'Other liabilities': '#f78f95', 'Shareholders’ equity
 def bilancio():
     y = D['fy'][-1]; z = D['bil'][y]; T = num(z['att']); neg = num(z['l'][-1][1]) < 0; tl = num(z['pas'][0]) if neg else T; m = max(T, tl)
     l = lh('Attività', z['att'], '100%') + seghb([(num(b), AS[a]) for a, b, _ in z['a']], T, cap=T / m) + ''.join(lr(AS[a], a, b, p) for a, b, p in z['a']) + '<div style="height:12px"></div>' + (lh('Passività', *z['pas']) if neg else lh('Passività e patrimonio netto', z['att'], '100%')) + seghb([(num(b), LI[a]) for a, b, _ in z['l'] if num(b) > 0], tl, cap=tl / m) + ''.join(lr(LI[a], a, b, p) for a, b, p in z['l'])
-    k = lambda t, p, b, d: f'<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:4px;align-items:start;min-height:38px"><span class="g" style="font-size:13px;line-height:18px">{t}</span>{p}</div><div style="font-size:18px;line-height:24px">{b}</div><div class="g" style="font-size:12.5px;line-height:17px">{d}</div></div>'; K = D['bil_k']; at = lambda s: I(s).replace('of assets', "dell'attivo"); i = K.index('How much is goodwill?') if 'How much is goodwill?' in K else None; j = len(K) - 1 - K[::-1].index('Shareholders’ equity'); e = K[j:]
+    k = lambda t, p, b, d: f'<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:4px;align-items:start;min-height:54px"><span class="g" style="font-size:13px;line-height:18px">{t}</span>{p}</div><div style="font-size:18px;line-height:24px">{b}</div><div class="g" style="font-size:12.5px;line-height:17px">{d}</div></div>'; K = D['bil_k']; at = lambda s: I(s).replace('of assets', "dell'attivo"); i = K.index('How much is goodwill?') if 'How much is goodwill?' in K else None; j = len(K) - 1 - K[::-1].index('Shareholders’ equity'); e = K[j:]
     r = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">' + k('Cassa e investimenti a breve', gd(K[1], False), I(K[2]), 'Cassa e investimenti vendibili in fretta.') + k('Tutto il debito', '', I(K[K.index('All debt') + 1]), 'A breve e a lungo termine.') + (k("Quanto pesa l'avviamento?", gd(K[i + 1], False), at(K[i + 2]), 'Avviamento e intangibili, quasi tutti da acquisizioni.') if i is not None else '') + k('Patrimonio netto', gd(e[1], False), at(e[2]), I(e[3]) if len(e) > 3 else '') + '</div>'
     seg = '<div class="seg">' + ''.join(f'<span class="{"on" if q == y else ""}">{q}</span>' for q in D['fy']) + '</div>'
     return '<div class="card">' + head('Quanto è solido il bilancio?', 'bil') + f'<div style="display:flex;justify-content:space-between;align-items:end;margin-top:12px"><div><div class="ct">Che cosa possiede, e chi l\'ha pagato</div><div class="g">{fr(D["bil_fr"])}</div></div>{seg}</div>' + two(l, r, '1.02fr .98fr') + '</div>'
